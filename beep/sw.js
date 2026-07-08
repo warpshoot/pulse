@@ -1,8 +1,10 @@
-const CACHE_NAME = 'desu-beep-v21';
+const CACHE_NAME = 'desu-beep-v22';
 const ASSETS = [
   './',
+  './index.html',
+  '../lib/Tone.js',
+  './assets/danceA.png',
   './css/style.css',
-  './css/unicorn.css',
   './js/main.js',
   './js/modules/audioEngine.js',
   './js/modules/cell.js',

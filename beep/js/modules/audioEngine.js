@@ -365,10 +365,13 @@ export class AudioEngine {
     }
 
     setMasterVolume(vol) {
-        this.cachedMasterVolume = vol;
+        // Clamp to non-negative linear gain: gainToDb(negative) yields NaN,
+        // which corrupts the audio graph and breaks playback entirely
+        const gain = Math.max(0, vol || 0);
+        this.cachedMasterVolume = gain;
         if (!this.initialized) return;
-        // Convert linear slider value (0-1) to decibels
-        Tone.Destination.volume.value = Tone.gainToDb(vol);
+        // Convert linear slider value (0-1) to decibels (0 → -Infinity = silence)
+        Tone.Destination.volume.value = Tone.gainToDb(gain);
     }
 
     setSwingLevel(level) {
@@ -457,8 +460,8 @@ export class AudioEngine {
             const safeDecay = Math.max(0.02, params.decay);
             if (instrument.envelope) {
                 instrument.envelope.decay = safeDecay;
-            } else if (instrument.voice && instrument.voice.envelope) {
-                // For PolySynth
+            } else if (typeof instrument.set === 'function') {
+                // PolySynth: no direct envelope, apply to all voices via set()
                 instrument.set({ envelope: { decay: safeDecay } });
             }
         }
