@@ -49,7 +49,7 @@ export const CHAIN_LENGTH = 8;
 // Default values
 export const DEFAULT_BPM = 120;
 export const MIN_BPM = 60;
-export const MAX_BPM = 180;
+export const MAX_BPM = 240;
 
 // Cell parameter ranges
 export const PITCH_RANGE = { min: -36, max: 36, default: 0 };

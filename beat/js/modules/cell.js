@@ -324,8 +324,8 @@ export class Cell {
 
     updateVisuals() {
         if (!this.data.active) {
+            this.visual.style.width = '';
             this.visual.style.transform = '';
-            this.visual.style.setProperty('--base-scale-x', '1');
             this.visual.dataset.rollSubdivision = '';
             this.element.classList.remove('active', 'roll', 'octave-low', 'weak');
             this.visual.classList.remove('active', 'roll', 'octave-low', 'weak');
@@ -347,13 +347,13 @@ export class Cell {
 
         const effectivePitch = this.getEffectivePitch ? this.getEffectivePitch() : this.data.pitch;
 
-        // Scale based on duration (duration 1.0 = 1 full step)
-        // One step unit is 26px (24px width + 2px gap).
-        // We want (Duration * 26 - 2) pixels, then divide by 24 for scale.
-        const targetWidth = (this.data.duration * 26) - 2;
-        const scale = Math.max(0.1, targetWidth / 24);
-        this.visual.style.setProperty('--base-scale-x', scale);
-        this.visual.style.transform = `scaleX(${scale})`;
+        // Width-based sizing: extend .cell-visual by setting its width from the
+        // measured cell width. CSS changes cell width across breakpoints
+        // (24/28/18px), so a hardcoded scaleX factor misrenders note lengths.
+        const cellWidth = this.element.offsetWidth || 24;
+        const targetWidth = Math.max(2, (this.data.duration * (cellWidth + 2)) - 2);
+        this.visual.style.width = `${targetWidth}px`;
+        this.visual.style.transform = '';
 
         // Store roll subdivision for CSS (on visual for ::after overlay)
         if (this.data.rollMode) {

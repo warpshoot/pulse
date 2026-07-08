@@ -1,4 +1,4 @@
-import { SCALES } from './constants.js';
+import { SCALES, MIN_BPM, MAX_BPM } from './constants.js';
 
 export class Controls {
     constructor(audioEngine, onBPMChange, onSwingChange, onClear, onPlay, onStop, onRepeatToggle, onScaleChange, onScaleApplyAll, onInit) {
@@ -222,11 +222,16 @@ export class Controls {
         }
 
         // Shortcuts
-        window.addEventListener('keydown', (e) => {
+        window.addEventListener('keydown', async (e) => {
             if (e.target.tagName === 'INPUT') return;
 
             if (e.code === 'Space') {
                 e.preventDefault();
+                if (e.repeat) return;
+                if (!this.audioEngine.initialized) {
+                    await this.audioEngine.init();
+                    if (this.onInit) this.onInit();
+                }
                 this.togglePlay();
             }
         });
@@ -362,7 +367,7 @@ export class Controls {
     }
 
     setBPM(bpm) {
-        bpm = Math.max(60, Math.min(180, bpm));
+        bpm = Math.max(MIN_BPM, Math.min(MAX_BPM, bpm));
         this.bpmDragValue.textContent = bpm;
         this.audioEngine.setBPM(bpm);
         // We don't call onBPMChange (storage save) here to avoid too many writes during drag

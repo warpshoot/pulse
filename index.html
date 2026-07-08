@@ -225,6 +225,8 @@
       currentIndex = index % MODES.length;
       const mode = MODES[currentIndex];
 
+      try { localStorage.setItem('pulse-mode', currentIndex); } catch (e) { }
+
       // Update Iframes
       wraps.forEach((w, i) => {
         const isActive = i === currentIndex;
@@ -255,6 +257,8 @@
 
     toggleBtn.addEventListener('click', () => {
       setMode(currentIndex + 1);
+      // Drop focus so a subsequent Space keypress doesn't re-toggle the mode
+      toggleBtn.blur();
     });
 
     // Ensure iframes get their initial state once they load
@@ -266,8 +270,10 @@
       });
     });
 
-    // Initialize
-    setMode(0);
+    // Initialize (restore last used mode)
+    let savedMode = 0;
+    try { savedMode = parseInt(localStorage.getItem('pulse-mode'), 10) || 0; } catch (e) { }
+    setMode(savedMode >= 0 && savedMode < MODES.length ? savedMode : 0);
 
   </script>
 </body>

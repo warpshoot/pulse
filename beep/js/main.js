@@ -144,7 +144,7 @@ class Sequencer {
         this.controls.setBPM(this.state.bpm);
         this.controls.setSwing(this.state.swingLevel || 'OFF');
         this.controls.setRepeat(this.state.repeatEnabled !== false);
-        this.controls.setVolume(this.state.masterVolume || -12);
+        this.controls.setVolume(this.state.masterVolume ?? 0.7);
         this.controls.setScale(this.pattern.scale || 'Chromatic');
 
         const tonePanelEl = document.getElementById('tone-panel');
@@ -1114,6 +1114,8 @@ class Sequencer {
 // Initialize on load
 document.addEventListener('DOMContentLoaded', () => {
     const sequencer = new Sequencer();
+    // Expose for console debugging / external tooling
+    window.sequencer = sequencer;
 
     // Listen for mode-switching messages from parent
     window.addEventListener('message', (e) => {

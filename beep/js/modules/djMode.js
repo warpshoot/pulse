@@ -343,7 +343,9 @@ export class DJMode {
         if (!this.seq.audioEngine.playing) return;
 
         const pat = this.seq.pattern;
-        if (!pat.automation || !this.isOpen) return;
+        // Automation plays back regardless of the DJ overlay being open;
+        // only recording and the visual feedback require the overlay.
+        if (!pat.automation) return;
 
         // Loop Boundary: Reset recording pass-flags so we can hear the result in the next loop
         if (step <= this.lastStep) {
@@ -409,18 +411,28 @@ export class DJMode {
             const ay = pat.automation.y[step];
             if (ax !== null && ay !== null) {
                 this.updateAudio(ax, ay);
-                // Assume start point is 0.5 (center) for visual representation if not touching
-                this.updateVisuals(0.5 + ax, 0.5 - ay, 0.5, 0.5);
-                this.djOrigin.classList.remove('hidden');
-                this.djCurrent.classList.remove('hidden');
-                this.djLine.classList.remove('hidden');
+                this._xyAutoApplied = true;
+                if (this.isOpen) {
+                    // Assume start point is 0.5 (center) for visual representation if not touching
+                    this.updateVisuals(0.5 + ax, 0.5 - ay, 0.5, 0.5);
+                    this.djOrigin.classList.remove('hidden');
+                    this.djCurrent.classList.remove('hidden');
+                    this.djLine.classList.remove('hidden');
 
-                if (step % 2 === 0) this.addRipple(0.3);
+                    if (step % 2 === 0) this.addRipple(0.3);
+                }
             } else {
-                this.seq.audioEngine.resetDJFilter();
-                this.djOrigin.classList.add('hidden');
-                this.djCurrent.classList.add('hidden');
-                this.djLine.classList.add('hidden');
+                // When closed, reset only on the transition out of automated
+                // steps to avoid re-ramping the filter on every silent step
+                if (this.isOpen || this._xyAutoApplied) {
+                    this.seq.audioEngine.resetDJFilter();
+                    this._xyAutoApplied = false;
+                }
+                if (this.isOpen) {
+                    this.djOrigin.classList.add('hidden');
+                    this.djCurrent.classList.add('hidden');
+                    this.djLine.classList.add('hidden');
+                }
             }
         }
 
@@ -447,29 +459,35 @@ export class DJMode {
         });
 
         // Update UI buttons to show active status (either manual or automated)
-        const buttons = document.querySelectorAll('.dj-fx-btn[data-fx]');
-        buttons.forEach(btn => {
-            const fx = btn.dataset.fx;
-            const isManual = this.activeFX.has(fx);
-            const isAutomated = !isManual && pat.automation.fx[fx] && pat.automation.fx[fx][step];
+        if (this.isOpen) {
+            const buttons = document.querySelectorAll('.dj-fx-btn[data-fx]');
+            buttons.forEach(btn => {
+                const fx = btn.dataset.fx;
+                const isManual = this.activeFX.has(fx);
+                const isAutomated = !isManual && pat.automation.fx[fx] && pat.automation.fx[fx][step];
 
-            btn.classList.toggle('active', isManual);
-            btn.classList.toggle('automated', !!isAutomated);
-        });
+                btn.classList.toggle('active', isManual);
+                btn.classList.toggle('automated', !!isAutomated);
+            });
+        }
 
         // Pitch Playback if not currently recording/touching Ribbon
         if ((!this.isRecordingAuto || !this.hasStartedPitch) && !this.ribbonTouching) {
             const apitch = pat.automation.pitch ? pat.automation.pitch[step] : null;
             if (apitch !== null) {
                 this.seq.audioEngine.setOctaveShift(apitch);
-                if (this.djRibbonCursor) {
+                this._pitchAutoApplied = true;
+                if (this.djRibbonCursor && this.isOpen) {
                     // Map -2..+2 back to 0..80% (matching setupRibbon logic)
                     const x = (apitch + 2) / 4;
                     this.djRibbonCursor.style.left = `${x * 80}%`;
                 }
             } else {
-                this.seq.audioEngine.setOctaveShift(0);
-                if (this.djRibbonCursor && !this.ribbonTouching) {
+                if (this.isOpen || this._pitchAutoApplied) {
+                    this.seq.audioEngine.setOctaveShift(0);
+                    this._pitchAutoApplied = false;
+                }
+                if (this.djRibbonCursor && this.isOpen && !this.ribbonTouching) {
                     this.djRibbonCursor.style.left = '40%';
                 }
             }

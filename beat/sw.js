@@ -1,6 +1,9 @@
-const CACHE_NAME = 'desu-beat-v1';
+const CACHE_NAME = 'desu-beat-v2';
 const ASSETS = [
   './',
+  './index.html',
+  '../lib/Tone.js',
+  './assets/danceA.png',
   './css/style.css',
   './js/main.js',
   './js/modules/audioEngine.js',

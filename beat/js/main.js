@@ -144,7 +144,7 @@ class Sequencer {
         this.controls.setBPM(this.state.bpm);
         this.controls.setSwing(this.state.swingLevel || DEFAULT_SWING_LEVEL);
         this.controls.setRepeat(this.state.repeatEnabled !== false);
-        this.controls.setVolume(this.state.masterVolume || -12);
+        this.controls.setVolume(this.state.masterVolume ?? 0.7);
         this.controls.setScale(this.pattern.scale || 'Chromatic');
 
         const tonePanelEl = document.getElementById('tone-panel');
@@ -622,6 +622,17 @@ class Sequencer {
                 gridContainer.appendChild(cellElement);
             }
         }
+
+        // Recalculate cell visuals when the grid resizes (orientation change,
+        // responsive layout). Width-based sizing stores absolute px values, so a
+        // fresh updateVisuals() is needed after the grid's column width changes.
+        if (this._gridResizeObserver) this._gridResizeObserver.disconnect();
+        this._gridResizeObserver = new ResizeObserver(() => {
+            this.cells.forEach(trackCells => {
+                if (trackCells) trackCells.forEach(cell => cell && cell.updateVisuals());
+            });
+        });
+        this._gridResizeObserver.observe(gridContainer);
     }
 
     setupTrackIcons() {
@@ -1102,6 +1113,8 @@ class Sequencer {
 // Initialize on load
 document.addEventListener('DOMContentLoaded', () => {
     const sequencer = new Sequencer();
+    // Expose for console debugging / external tooling
+    window.sequencer = sequencer;
 
     // Listen for mode-switching messages from parent
     window.addEventListener('message', (e) => {
