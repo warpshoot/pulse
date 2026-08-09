@@ -158,6 +158,30 @@
     .credit-manual-link { font-size: 11px; color: #888; text-decoration: underline; margin-right: 15px; }
     .credit-manual-link:hover { color: #fff; }
 
+    /* ── SHORT LANDSCAPE (phones held sideways) ──
+       Vertical space is scarce and the sequencer inside the iframe grows
+       towards the corners, so the HUD shrinks and hugs the edges. */
+    @media (orientation: landscape) and (max-height: 520px) {
+      #hud {
+        top: max(env(safe-area-inset-top), 6px);
+        left: max(10px, env(safe-area-inset-left));
+        right: max(10px, env(safe-area-inset-right));
+      }
+
+      #global-credit-btn { width: 28px; height: 28px; font-size: 12px; }
+
+      #mode-toggle-btn {
+        height: 28px;
+        padding: 0 12px;
+        font-size: 11px;
+        gap: 6px;
+      }
+
+      #mode-toggle-btn svg { width: 12px; height: 12px; }
+
+      #credit-content { padding: 20px; max-height: calc(100dvh - 24px); overflow-y: auto; }
+    }
+
   </style>
 </head>
 <body>
