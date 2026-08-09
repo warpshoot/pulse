@@ -2352,8 +2352,8 @@ body.playing .chain-arrow {
         --controls-h: 52px;
         --seq-chrome-h: calc(136px + env(safe-area-inset-bottom, 0px));
         --cell-h: clamp(24px, calc((100dvh - var(--seq-chrome-h)) / 5), 72px);
-        /* 300px keeps the grid clear of the corner HUD buttons */
-        --cell-w: clamp(16px, calc((100vw - 300px) / 16), 38px);
+        /* 200px keeps the grid clear of the corner credit button */
+        --cell-w: clamp(16px, calc((100vw - 200px) / 16), 38px);
     }
 
     #sequencer-container {
@@ -2367,6 +2367,14 @@ body.playing .chain-arrow {
             max(6px, env(safe-area-inset-left, 0px));
         overflow: auto;
         overscroll-behavior: contain;
+    }
+
+    #credit-btn {
+        top: max(8px, env(safe-area-inset-top));
+        left: max(8px, env(safe-area-inset-left));
+        width: 28px;
+        height: 28px;
+        font-size: 14px;
     }
 
     #pattern-bank {

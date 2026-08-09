@@ -1,4 +1,4 @@
-const CACHE_NAME = 'desu-beat-v2';
+const CACHE_NAME = 'desu-beat-v3';
 const ASSETS = [
   './',
   './index.html',

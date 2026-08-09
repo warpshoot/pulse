@@ -3738,8 +3738,8 @@ body.playing .control-btn.active#play-pause-btn {
         --controls-h: 52px;
         --seq-chrome-h: calc(148px + env(safe-area-inset-bottom, 0px));
         --cell-h: clamp(24px, calc((100dvh - var(--seq-chrome-h)) / 5), 72px);
-        /* 300px keeps the grid clear of the corner HUD buttons */
-        --cell-w: clamp(16px, calc((100vw - 300px) / 16), 38px);
+        /* 200px keeps the grid clear of the corner credit button */
+        --cell-w: clamp(16px, calc((100vw - 200px) / 16), 38px);
     }
 
     #sequencer-container {
@@ -3766,6 +3766,14 @@ body.playing .control-btn.active#play-pause-btn {
     #sequencer-inner {
         padding: 4px !important;
         border-width: 2px !important;
+    }
+
+    #credit-btn {
+        top: max(8px, env(safe-area-inset-top)) !important;
+        left: max(8px, env(safe-area-inset-left)) !important;
+        width: 28px !important;
+        height: 28px !important;
+        font-size: 14px !important;
     }
 
     #pattern-bank {

@@ -1116,13 +1116,4 @@ document.addEventListener('DOMContentLoaded', () => {
     const sequencer = new Sequencer();
     // Expose for console debugging / external tooling
     window.sequencer = sequencer;
-
-    // Listen for mode-switching messages from parent
-    window.addEventListener('message', (e) => {
-        if (e.data.type === 'deactivate') {
-            if (sequencer.controls && typeof sequencer.controls.stop === 'function') {
-                sequencer.controls.stop();
-            }
-        }
-    });
 });

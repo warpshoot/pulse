@@ -1,4 +1,4 @@
-const CACHE_NAME = 'desu-beep-v22';
+const CACHE_NAME = 'desu-beep-v23';
 const ASSETS = [
   './',
   './index.html',
