@@ -155,7 +155,11 @@ a.credit-val {
     padding: 60px 20px 40px;
     position: relative;
     background: #fff;
-    height: 100vh;
+    /* border-box + dvh: the scroll area has to end at the bottom of the
+       visible viewport, otherwise the overflow is simply off screen and
+       cannot be reached by scrolling. */
+    box-sizing: border-box;
+    height: 100dvh;
     overflow-y: auto;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
@@ -2327,5 +2331,243 @@ body.playing .chain-arrow {
     #sequencer-container {
         max-width: none;
         width: 100%;
+    }
+}
+
+/* ================================================================= */
+/* Short landscape                                                    */
+/* Phones held sideways (incl. iPhone Pro Max at 956px wide, which    */
+/* fell between the 932px and 960px breakpoints) and any window that  */
+/* is wide but short. Row height follows the viewport so the pattern  */
+/* bank, all 5 tracks, the chain and the transport bar stay visible   */
+/* at once. Last block in the file so it wins over the width-based    */
+/* landscape rules above.                                             */
+/* ================================================================= */
+@media (orientation: landscape) and (max-height: 520px) {
+
+    /* Vertical budget for everything that is not a grid row:
+       6 top pad + 26 pattern bank + 6 main pad + 8 row gaps
+       + 28 chain + 52 transport + 6 gap = 132px (+4px slack). */
+    :root {
+        --controls-h: 52px;
+        --seq-chrome-h: calc(136px + env(safe-area-inset-bottom, 0px));
+        --cell-h: clamp(24px, calc((100dvh - var(--seq-chrome-h)) / 5), 72px);
+        /* 200px keeps the grid clear of the corner credit button */
+        --cell-w: clamp(16px, calc((100vw - 200px) / 16), 38px);
+    }
+
+    #sequencer-container {
+        box-sizing: border-box;
+        height: 100dvh;
+        gap: 0;
+        padding:
+            6px
+            max(6px, env(safe-area-inset-right, 0px))
+            calc(var(--controls-h) + 6px + env(safe-area-inset-bottom, 0px))
+            max(6px, env(safe-area-inset-left, 0px));
+        overflow: auto;
+        overscroll-behavior: contain;
+    }
+
+    #credit-btn {
+        top: max(8px, env(safe-area-inset-top));
+        left: max(8px, env(safe-area-inset-left));
+        width: 28px;
+        height: 28px;
+        font-size: 14px;
+    }
+
+    #pattern-bank {
+        padding: 2px 3px 0;
+    }
+
+    .pattern-pad {
+        height: 22px;
+        font-size: 11px;
+    }
+
+    #sequencer-main {
+        padding: 3px;
+        gap: 4px;
+        width: fit-content;
+    }
+
+    #grid-container {
+        /* auto tracks so the every-4-steps beat spacing still widens the grid */
+        grid-template-columns: repeat(16, auto);
+        grid-template-rows: repeat(5, var(--cell-h));
+        gap: 2px;
+    }
+
+    .cell {
+        width: var(--cell-w);
+        height: var(--cell-h);
+    }
+
+    .cell[data-step="3"],
+    .cell[data-step="7"],
+    .cell[data-step="11"] {
+        margin-right: 4px;
+    }
+
+    .track-icon {
+        width: 26px;
+        height: var(--cell-h);
+        font-size: 12px;
+    }
+
+    .track-ctrls button {
+        width: 22px;
+        height: calc((var(--cell-h) - 2px) / 2);
+        font-size: 8px;
+    }
+
+    /* flex: 0 0 auto everywhere: if the budget below is ever too tight the
+       container scrolls instead of squashing a row out of existence. */
+    #sequencer-inner,
+    #pattern-bank,
+    #chain-container {
+        flex: 0 0 auto;
+    }
+
+    #chain-container {
+        min-height: 28px;
+        gap: 3px;
+        padding: 4px 0 0;
+    }
+
+    .chain-slot {
+        width: 26px;
+        height: 24px;
+        font-size: 11px;
+    }
+
+    #chain-mode-switch {
+        height: 24px;
+        margin-right: 3px;
+    }
+
+    .mode-option {
+        font-size: 7px;
+        padding: 0 3px;
+    }
+
+    .chain-arrow {
+        font-size: 8px;
+    }
+
+    /* Transport bar */
+    #controls {
+        display: flex;
+        flex-direction: row;
+        min-height: var(--controls-h);
+        height: auto;
+        gap: 8px;
+        padding: 0 8px env(safe-area-inset-bottom, 0px);
+    }
+
+    .control-group {
+        gap: 5px;
+    }
+
+    .control-btn {
+        width: 44px;
+        height: 44px;
+        /* the ≤768px block sets min-width: 48px for its grid layout */
+        min-width: 44px;
+    }
+
+    .control-btn-sm {
+        width: 44px;
+        height: 21px;
+        font-size: 9px;
+    }
+
+    #visualizer-display,
+    #visualizer-display.playing {
+        width: 32px;
+        height: 32px;
+        min-width: 32px;
+        background-size: 256px 32px;
+        /* 8 frames × 32px */
+        margin: 0 4px;
+        transition: none;
+    }
+
+    #bpm-ctrl {
+        min-width: 44px;
+        gap: 2px;
+    }
+
+    #bpm-drag-value {
+        font-size: 15px;
+    }
+
+    #volume-ctrl {
+        width: 72px;
+    }
+
+    .ctrl-label {
+        font-size: 9px;
+    }
+
+    /* SCALE picker is built in JS with inline styles */
+    #scale-ctrl {
+        margin: 0 4px !important;
+    }
+
+    #scale-ctrl select {
+        width: 84px !important;
+        font-size: 10px !important;
+    }
+
+    /* Tone panel */
+    #tone-panel {
+        padding: 10px;
+        max-height: calc(100dvh - 16px);
+        overflow-y: auto;
+    }
+
+    #tone-panel-content {
+        gap: 8px;
+    }
+
+    .knob-row {
+        gap: 10px;
+    }
+
+    .knob {
+        width: 44px !important;
+        height: 44px !important;
+    }
+
+    .knob-label {
+        font-size: 9px;
+    }
+
+    /* DJ overlay sits above the transport bar */
+    #dj-overlay {
+        bottom: calc(var(--controls-h) + env(safe-area-inset-bottom, 0px));
+    }
+
+    #dj-fx-buttons {
+        gap: 4px;
+        padding: 4px 6px;
+    }
+
+    .dj-fx-btn,
+    #dj-auto-rec,
+    #dj-clr-btn {
+        width: 40px;
+        height: 40px;
+        font-size: 9px;
+    }
+
+    #dj-ribbon {
+        height: 40px;
+    }
+
+    .ribbon-marks span {
+        font-size: 10px;
     }
 }

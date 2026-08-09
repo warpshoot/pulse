@@ -169,7 +169,11 @@ a.credit-val {
     padding: 60px 20px 40px;
     position: relative;
     background: #fff;
-    height: 100vh;
+    /* border-box + dvh: the scroll area has to end at the bottom of the
+       visible viewport, otherwise the overflow is simply off screen and
+       cannot be reached by scrolling. */
+    box-sizing: border-box;
+    height: 100dvh;
     overflow-y: auto;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
@@ -2446,6 +2450,8 @@ body.playing .chain-arrow {
     #sequencer-container {
         max-width: none;
         width: 100%;
+        /* Keep the chain row clear of the fixed transport bar */
+        padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
     }
 }
 
@@ -3710,5 +3716,274 @@ body.playing .control-btn.active#play-pause-btn {
         .knob {
             zoom: 0.9;
         }
+    }
+}
+
+/* ================================================================= */
+/* Short landscape                                                    */
+/* Phones held sideways (incl. iPhone Pro Max at 956px wide, which    */
+/* fell between the 932px and 960px breakpoints) and any window that  */
+/* is wide but short. Row height follows the viewport so the pattern  */
+/* bank, all 5 tracks, the chain and the transport bar stay visible   */
+/* at once. Last block in the file, and !important throughout,        */
+/* because the width-based landscape rules above also use it.         */
+/* ================================================================= */
+@media (orientation: landscape) and (max-height: 520px) {
+
+    /* Vertical budget for everything that is not a grid row:
+       6 top pad + 6 inner frame + 24 pattern bank + 6 main pad
+       + 8 row gaps + 6 inner frame + 28 chain + 52 transport
+       + 6 gap = 142px (+6px slack). */
+    :root {
+        --controls-h: 52px;
+        --seq-chrome-h: calc(148px + env(safe-area-inset-bottom, 0px));
+        --cell-h: clamp(24px, calc((100dvh - var(--seq-chrome-h)) / 5), 72px);
+        /* 200px keeps the grid clear of the corner credit button */
+        --cell-w: clamp(16px, calc((100vw - 200px) / 16), 38px);
+    }
+
+    #sequencer-container {
+        box-sizing: border-box !important;
+        height: 100dvh !important;
+        gap: 0 !important;
+        padding:
+            6px
+            max(6px, env(safe-area-inset-right, 0px))
+            calc(var(--controls-h) + 6px + env(safe-area-inset-bottom, 0px))
+            max(6px, env(safe-area-inset-left, 0px)) !important;
+        overflow: auto !important;
+        overscroll-behavior: contain !important;
+    }
+
+    /* flex: 0 0 auto everywhere: if the budget above is ever too tight the
+       container scrolls instead of squashing a row out of existence. */
+    #sequencer-inner,
+    #pattern-bank,
+    #chain-container {
+        flex: 0 0 auto !important;
+    }
+
+    #sequencer-inner {
+        padding: 4px !important;
+        border-width: 2px !important;
+    }
+
+    #credit-btn {
+        top: max(8px, env(safe-area-inset-top)) !important;
+        left: max(8px, env(safe-area-inset-left)) !important;
+        width: 28px !important;
+        height: 28px !important;
+        font-size: 14px !important;
+    }
+
+    #pattern-bank {
+        height: 22px !important;
+        min-height: 22px !important;
+        margin-bottom: 2px !important;
+    }
+
+    .pattern-pad {
+        height: 22px !important;
+        font-size: 11px !important;
+    }
+
+    #sequencer-main {
+        padding: 3px !important;
+        gap: 4px !important;
+        width: fit-content !important;
+    }
+
+    #grid-container {
+        /* auto tracks so the every-4-steps beat spacing still widens the grid */
+        grid-template-columns: repeat(16, auto) !important;
+        grid-template-rows: repeat(5, var(--cell-h)) !important;
+        row-gap: 2px !important;
+        column-gap: 2px !important;
+    }
+
+    .cell {
+        width: var(--cell-w) !important;
+        height: var(--cell-h) !important;
+    }
+
+    .cell[data-step="3"],
+    .cell[data-step="7"],
+    .cell[data-step="11"] {
+        margin-right: 4px !important;
+    }
+
+    .track-item {
+        height: var(--cell-h) !important;
+    }
+
+    .track-icon {
+        width: 26px !important;
+        height: var(--cell-h) !important;
+        font-size: 12px !important;
+    }
+
+    .track-ctrls {
+        height: var(--cell-h) !important;
+    }
+
+    .track-ctrls button {
+        width: 22px !important;
+        height: calc((var(--cell-h) - 2px) / 2) !important;
+        font-size: 8px !important;
+    }
+
+    #chain-container {
+        min-height: 26px !important;
+        height: auto !important;
+        gap: 2px !important;
+        padding: 2px 0 0 !important;
+    }
+
+    .chain-slot {
+        width: 22px !important;
+        height: 22px !important;
+        min-width: 22px !important;
+        min-height: 22px !important;
+        font-size: 10px !important;
+        margin: 0 !important;
+    }
+
+    #chain-mode-switch {
+        height: 22px !important;
+        width: auto !important;
+        margin-right: 3px !important;
+    }
+
+    .mode-option {
+        font-size: 7px !important;
+        padding: 0 3px !important;
+    }
+
+    .chain-arrow {
+        font-size: 8px !important;
+    }
+
+    /* Transport bar */
+    #controls {
+        display: flex !important;
+        flex-direction: row !important;
+        min-height: var(--controls-h) !important;
+        height: var(--controls-h) !important;
+        gap: 8px !important;
+        padding: 0 8px !important;
+        padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+    }
+
+    .control-group {
+        gap: 5px !important;
+    }
+
+    .control-btn {
+        width: 44px !important;
+        height: 44px !important;
+        min-width: 44px !important;
+    }
+
+    .control-btn-sm {
+        width: 44px !important;
+        height: 21px !important;
+        font-size: 9px !important;
+    }
+
+    #visualizer-display,
+    #visualizer-display.playing {
+        width: 32px !important;
+        height: 32px !important;
+        min-width: 32px !important;
+        background-size: 256px 32px !important;
+        /* 8 frames × 32px */
+        margin: 0 4px !important;
+    }
+
+    #bpm-ctrl,
+    #volume-ctrl {
+        transform: none !important;
+    }
+
+    #bpm-ctrl {
+        min-width: 44px !important;
+        gap: 2px !important;
+    }
+
+    #bpm-drag-value {
+        font-size: 15px !important;
+    }
+
+    #volume-ctrl {
+        width: 72px !important;
+    }
+
+    #volume-slider {
+        width: 100% !important;
+    }
+
+    .ctrl-label {
+        font-size: 9px !important;
+    }
+
+    /* SCALE picker is built in JS with inline styles */
+    #scale-ctrl {
+        margin: 0 4px !important;
+    }
+
+    #scale-ctrl select {
+        width: 84px !important;
+        font-size: 10px !important;
+    }
+
+    /* Tone panel */
+    #tone-panel {
+        padding: 10px !important;
+        max-height: calc(100dvh - 16px) !important;
+        overflow-y: auto !important;
+    }
+
+    #tone-panel-content {
+        gap: 8px !important;
+    }
+
+    .knob-row {
+        gap: 10px !important;
+    }
+
+    .knob {
+        width: 44px !important;
+        height: 44px !important;
+        zoom: 1 !important;
+    }
+
+    .knob-label {
+        font-size: 9px !important;
+    }
+
+    /* DJ overlay sits above the transport bar */
+    #dj-overlay {
+        bottom: calc(var(--controls-h) + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    #dj-fx-buttons {
+        gap: 4px !important;
+        padding: 4px 6px !important;
+    }
+
+    .dj-fx-btn,
+    #dj-auto-rec,
+    #dj-clr-btn {
+        width: 40px !important;
+        height: 40px !important;
+        font-size: 9px !important;
+    }
+
+    #dj-ribbon {
+        height: 40px !important;
+    }
+
+    .ribbon-marks span {
+        font-size: 10px !important;
     }
 }
